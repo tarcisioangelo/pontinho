@@ -4,20 +4,6 @@ import type { Group, Participant } from './game.ts'
 
 const storageKey = 'pontinho:groups:v1'
 
-export function initialGroups(): Group[] {
-    return [
-        {
-            id: 'familia',
-            name: 'Alícia e Tarcísio',
-            participants: [
-                { id: 'alicia', name: 'Alícia' },
-                { id: 'tarcisio', name: 'Tarcísio' },
-            ],
-            matches: [],
-        },
-    ]
-}
-
 function isRecord(value: unknown): value is Record<string, unknown> {
     return typeof value === 'object' && value !== null && !Array.isArray(value)
 }
@@ -99,7 +85,7 @@ export function parseGroups(raw: string): Group[] {
 export function loadGroups(): Group[] {
     const raw = localStorage.getItem(storageKey)
 
-    return raw === null ? initialGroups() : parseGroups(raw)
+    return raw === null ? [] : parseGroups(raw)
 }
 
 export function saveGroups(groups: Group[]) {

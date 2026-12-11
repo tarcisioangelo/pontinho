@@ -2,12 +2,29 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 
 // Domain
-import { getScores, getWinner, recordRound, startMatch, validateParticipants } from '../src/features/scoreboard/game.ts'
+import {
+    getRanking,
+    getScores,
+    getWinner,
+    recordRound,
+    startMatch,
+    validateParticipants,
+} from '../src/features/scoreboard/game.ts'
+
+import type { Group } from '../src/features/scoreboard/game.ts'
 
 // Storage
-import { initialGroups, parseGroups } from '../src/features/scoreboard/storage.ts'
+import { loadGroups, parseGroups } from '../src/features/scoreboard/storage.ts'
 
-const group = initialGroups()[0]!
+const group: Group = {
+    id: 'test-group',
+    name: 'Grupo de teste',
+    participants: [
+        { id: 'alicia', name: 'Alícia' },
+        { id: 'tarcisio', name: 'Tarcísio' },
+    ],
+    matches: [],
+}
 const create = () => startMatch(group, 'match', '2026-12-10T22:00:00.000Z')
 
 test('starts at 99 and snapshots participants for each match', () => {
@@ -107,4 +124,55 @@ test('round-trips stored history and rejects corrupted persisted data', () => {
         parseGroups(JSON.stringify({ version: 1, groups: [{ ...group, matches: [{ ...match, participants: [] }] }] })),
     )
     assert.throws(() => parseGroups(JSON.stringify({ version: 1, groups: [group, group] })))
+})
+
+test('ranks seven players by remaining points, keeps ties stable and eliminated players last', () => {
+    const participants = Array.from({ length: 7 }, (_, index) => ({ id: `p${index}`, name: `Pessoa ${index}` }))
+    const match = startMatch({ ...group, participants }, 'seven', '2026-12-11')
+    const played = recordRound(match, {
+        id: 'round',
+        hitterId: 'p3',
+        points: { p0: 20, p1: 99, p2: 10, p3: 0, p4: 10, p5: 120, p6: 5 },
+    })
+    const ranking = getRanking(played)
+
+    assert.deepEqual(
+        ranking.map((person) => person.id),
+        ['p3', 'p6', 'p2', 'p4', 'p0', 'p1', 'p5'],
+    )
+    assert.deepEqual(
+        ranking.map((person) => person.score),
+        [99, 94, 89, 89, 79, 0, -21],
+    )
+    assert.deepEqual(
+        ranking.slice(-2).map((person) => person.eliminated),
+        [true, true],
+    )
+    assert.deepEqual(played.participants, participants)
+})
+
+test('starts without default groups and preserves groups already saved in the browser', (context) => {
+    const descriptor = Object.getOwnPropertyDescriptor(globalThis, 'localStorage')
+    let raw: string | null = null
+
+    context.after(() => {
+        if (descriptor) Object.defineProperty(globalThis, 'localStorage', descriptor)
+        else Reflect.deleteProperty(globalThis, 'localStorage')
+    })
+
+    Object.defineProperty(globalThis, 'localStorage', {
+        configurable: true,
+        value: { getItem: () => raw },
+    })
+
+    assert.deepEqual(loadGroups(), [])
+
+    const match = recordRound(create(), { id: 'saved-round', hitterId: 'alicia', points: { alicia: 0, tarcisio: 40 } })
+    const saved = [{ ...group, matches: [match] }]
+
+    raw = JSON.stringify({ version: 1, groups: saved })
+    assert.deepEqual(loadGroups(), saved)
+
+    raw = JSON.stringify({ version: 1, groups: [] })
+    assert.deepEqual(loadGroups(), [])
 })

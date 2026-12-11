@@ -50,6 +50,10 @@ export function getScores(match: Match): PlayerScore[] {
     })
 }
 
+export function getRanking(match: Match): PlayerScore[] {
+    return getScores(match).toSorted((first, second) => second.score - first.score)
+}
+
 export function getWinner(match: Match) {
     const remaining = getScores(match).filter((person) => !person.eliminated)
 
