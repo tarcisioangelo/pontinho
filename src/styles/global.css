@@ -46,6 +46,14 @@ button {
     outline: 2px solid var(--foreground);
     outline-offset: 4px;
 }
+/* Destinos de foco da navegação não são controles interativos. */
+.dashboard:focus,
+.scoreboard-panel:focus,
+#conteudo:focus,
+#match-name:focus,
+#round-title:focus {
+    outline: none;
+}
 ::selection {
     background: var(--brand);
     color: white;
