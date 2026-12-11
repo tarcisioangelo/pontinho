@@ -1,0 +1,39 @@
+/* Cores semânticas do web-portal, mantidas localmente para independência do projeto. */
+:root {
+    color-scheme: dark;
+    --background: #0d0d0d;
+    --surface: #111111;
+    --card: #1a1a1a;
+    --input: #2a2a2a;
+    --foreground: #ffffff;
+    --muted: #aaaaaa;
+    --brand: #e8000f;
+    --brand-hover: #ff1221;
+    --brand-subtle: rgba(232, 0, 15, 0.15);
+    --border: #3d3d3d;
+    --font-body: 'Urbane Rounded', Arial, Helvetica, sans-serif;
+}
+
+@font-face {
+    font-family: 'Urbane Rounded';
+    src: url('/fonts/UrbaneRounded-Medium.ttf') format('truetype');
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: 'Urbane Rounded';
+    src: url('/fonts/UrbaneRounded-DemiBold.ttf') format('truetype');
+    font-weight: 600;
+    font-style: normal;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: 'Urbane Rounded';
+    src: url('/fonts/UrbaneRounded-Bold.ttf') format('truetype');
+    font-weight: 700;
+    font-style: normal;
+    font-display: swap;
+}
